@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Apex Legend Picker — Neon Tech Mobile Optimized</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap');
+
+:root {
+    --neon-pink: #ff3cac;
+    --neon-blue: #32e8ff;
+    --neon-purple: #9354ff;
+}
+
+/* ===========================
+   GLOBAL
+   =========================== */
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: radial-gradient(circle at 50% 50%, #07111f, #020409 70%);
+    color: white;
+    overflow-x: hidden;
+}
+
+/* Animated grid overlay */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 30px 30px;
+    animation: gridMove 20s linear infinite;
+    pointer-events: none;
+}
+@keyframes gridMove {
+    from { transform: translateY(0px); }
+    to   { transform: translateY(30px); }
+}
+
+/* ===========================
+   HEADER
+   =========================== */
+
+.header {
+    text-align: center;
+    padding: 25px 10px;
+}
+
+.title {
+    font-size: 8vw;
+    font-weight: 800;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-blue));
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: glowPulse 2.5s infinite;
+}
+
+@keyframes glowPulse {
+    0%, 100% { filter: drop-shadow(0 0 6px #ff3cac); }
+    50%      { filter: drop-shadow(0 0 14px #32e8ff); }
+}
+
+/* ===========================
+   BUTTON
+   =========================== */
+.button {
+    margin: 20px auto;
+    width: 80%;
+    max-width: 320px;
+    padding: 14px;
+    border: 2px solid var(--neon-blue);
+    text-align: center;
+    font-size: 5vw;
+    max-font-size: 22px;
+    border-radius: 12px;
+    cursor: pointer;
+    background: rgba(50,232,255,0.08);
+    box-shadow: 0 0 15px rgba(50,232,255,0.3);
+    transition: 0.25s;
+}
+
+.button:active {
+    transform: scale(0.96);
+}
+
+.button:hover {
+    box-shadow: 0 0 25px var(--neon-blue);
+    transform: scale(1.04);
+}
+
+/* ===========================
+   RESULT CARD
+   =========================== */
+.card {
+    width: 86%;
+    max-width: 480px;
+    margin: 20px auto;
+    padding: 20px 15px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Glowing border */
+.card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    padding: 2px;
+    background: linear-gradient(120deg, var(--neon-pink), var(--neon-blue), var(--neon-purple));
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: borderGlow 4s linear infinite;
+}
+
+@keyframes borderGlow {
+    0%   { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(360deg); }
+}
+
+#legendName {
+    font-size: 7vw;
+    font-weight: 800;
+    margin-bottom: 8px;
+    text-shadow: 0 0 8px #ffffffcc;
+}
+
+#legendRole {
+    font-size: 4.5vw;
+    opacity: 0.8;
+}
+
+/* Spin animation */
+.spin-animation {
+    animation: spinEffect 1s ease-out;
+}
+
+@keyframes spinEffect {
+    0%   { transform: scale(1); filter: blur(0); opacity: 1; }
+    30%  { transform: scale(1.4); filter: blur(4px); opacity: 0.6; }
+    100% { transform: scale(1); filter: blur(0); opacity: 1; }
+}
+
+/* ===========================
+   PARTICLES
+   =========================== */
+.particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.particle {
+    position: absolute;
+    width: 6px; height: 6px;
+    background: var(--neon-blue);
+    border-radius: 50%;
+    opacity: 0.7;
+    animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+    0%   { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-250px) scale(0.3); opacity: 0; }
+}
+
+/* ===========================
+   MEDIA TWEAKS
+   =========================== */
+@media (max-width: 420px) {
+    #legendName { font-size: 9vw; }
+    #legendRole { font-size: 5vw; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="title">APEX LEGEND PICKER</div>
+</div>
+
+<div class="button" id="pickBtn">PICK RANDOM LEGEND</div>
+
+<div class="card">
+    <div id="legendName">Ready</div>
+    <div id="legendRole">Tap the button</div>
+</div>
+
+<div class="particles" id="particles"></div>
+
+<script>
+/* Legends */
+const legends = [
+    "Bloodhound","Gibraltar","Lifeline","Pathfinder","Wraith","Bangalore",
+    "Caustic","Mirage","Octane","Wattson","Crypto","Revenant","Loba",
+    "Rampart","Horizon","Fuse","Valkyrie","Seer","Ash","Mad Maggie",
+    "Newcastle","Vantage","Catalyst","Ballistic","Conduit","Alter","Sparrow"
+];
+
+/* Particle system */
+const particleContainer = document.getElementById("particles");
+function spawnParticle() {
+    const p = document.createElement("div");
+    p.classList.add("particle");
+    p.style.left = Math.random() * innerWidth + "px";
+    p.style.top = innerHeight + "px";
+    p.style.animationDuration = (2 + Math.random() * 3) + "s";
+    particleContainer.appendChild(p);
+    setTimeout(() => p.remove(), 5000);
+}
+setInterval(spawnParticle, 150);
+
+/* Pick Function */
+const nameEl = document.getElementById("legendName");
+const roleEl = document.getElementById("legendRole");
+document.getElementById("pickBtn").onclick = () => {
+    const chosen = legends[Math.floor(Math.random() * legends.length)];
+    nameEl.classList.remove("spin-animation");
+    void nameEl.offsetWidth;
+    nameEl.classList.add("spin-animation");
+    nameEl.textContent = chosen;
+    roleEl.textContent = "Chosen Randomly • Mobile Mode";
+};
+</script>
+
+</body>
+</html>
